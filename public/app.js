@@ -6,7 +6,6 @@ let baseUrl = '', page = 1;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 const authHeaders = () => ({ 'X-Api-Key': $('#apiKey').value.trim() });
-
 function pageUrl(p) {
   const u = new URL(baseUrl);
   u.searchParams.set('per_page', PER_PAGE);
@@ -34,6 +33,7 @@ async function load(p = 1) {
 function setPagerDisabled(d) { ['#prevBtn', '#nextBtn', '#refreshBtn'].forEach(s => $(s).disabled = d); }
 
 function updatePager() {
+  const start = (page - 1) * PER_PAGE + 1;
   $('#pageInfo').textContent = `Page ${page} · ${emails.length} emails`;
   $('#prevBtn').disabled = page <= 1;
   $('#nextBtn').disabled = emails.length === 0;
@@ -91,7 +91,6 @@ function setTab(t) {
 }
 
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => setTab(b.dataset.tab));
-
 $('#apiForm').onsubmit = ev => {
   ev.preventDefault();
   baseUrl = $('#apiUrl').value.trim();
@@ -99,13 +98,14 @@ $('#apiForm').onsubmit = ev => {
   load(1);
 };
 $('#sampleBtn').onclick = () => { baseUrl = location.origin + '/api/sample'; $('#apiUrl').value = baseUrl; load(1); };
-$('#refreshBtn').onclick = () => { baseUrl = $('#apiUrl').value.trim(); load(page); };   // reload current page
-$('#nextBtn').onclick = () => load(page + 1);                                            // next 50
-$('#prevBtn').onclick = () => load(page - 1);                                            // back 50
+$('#refreshBtn').addEventListener('click', () => { baseUrl = $('#apiUrl').value.trim(); });
+$('#refreshBtn').onclick = () => load(page);                 // reload the current page
+$('#nextBtn').onclick = () => load(page + 1);                // next 50
+$('#prevBtn').onclick = () => load(page - 1);                // back 50
 $('#search').oninput = renderList;
 $('#copyBtn').onclick = () => { navigator.clipboard.writeText($('#code').textContent); $('#copyBtn').textContent = 'Copied!'; setTimeout(() => $('#copyBtn').textContent = 'Copy', 1200); };
 
-// Start: use the remembered key if there is one, otherwise wait for the user to enter it
+// Start: use remembered key if there is one, otherwise wait for the user to enter it
 baseUrl = $('#apiUrl').value.trim();
 let saved = ''; try { saved = localStorage.getItem('el_key') || ''; } catch {}
 if (saved) { $('#apiKey').value = saved; load(1); }
